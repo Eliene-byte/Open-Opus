@@ -1,9 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Image as ImageIcon, AlignLeft, BarChart3, AudioLines, Code,
-} from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import ChatMessages from './components/ChatMessages';
@@ -11,14 +8,6 @@ import Composer from './components/Composer';
 import SearchDialog from './components/SearchDialog';
 import SettingsDialog from './components/SettingsDialog';
 import type { Chat, Message, Provider, SettingsTab, ThemeMode } from './lib/types';
-
-const suggestions = [
-  { icon: <ImageIcon size={16} />, title: 'Criar uma imagem', prompt: 'Descreva uma cena memorável em detalhes como um prompt de imagem.' },
-  { icon: <AlignLeft size={16} />, title: 'Resumir um texto', prompt: 'Resuma os pontos principais de um texto sobre produtividade.' },
-  { icon: <BarChart3 size={16} />, title: 'Analisar dados', prompt: 'Quais passos seguir para analisar um conjunto de dados com clareza?' },
-  { icon: <AudioLines size={16} />, title: 'Conversar por voz', prompt: 'Explique de forma simples como funciona o reconhecimento de voz.' },
-  { icon: <Code size={16} />, title: 'Programar comigo', prompt: 'Explique como estruturar um projeto moderno em Next.js.' },
-];
 
 function makeId() {
   return Math.random().toString(36).slice(2, 10);
@@ -274,27 +263,7 @@ export default function Home() {
     abortRef.current?.abort();
   }
 
-  /* ---------------- compartilhar / exportar ---------------- */
-
-  function conversationToMarkdown(chat: Chat): string {
-    const lines = [`# ${chat.title}`, ''];
-    for (const message of chat.messages) {
-      lines.push(message.role === 'user' ? '**Você:**' : '**Open-Opus:**');
-      lines.push('', message.content, '');
-    }
-    return lines.join('\n');
-  }
-
-  function exportChat() {
-    if (!currentChat) return;
-    download(`open-opus-${currentChat.title.slice(0, 24).replace(/[^\w-]+/g, '-').toLowerCase() || 'conversa'}.md`, conversationToMarkdown(currentChat));
-    toast('Conversa exportada.');
-  }
-
-  function copyConversation() {
-    if (!currentChat) return;
-    copyText(conversationToMarkdown(currentChat), 'Conversa copiada.');
-  }
+  /* ---------------- exportar dados ---------------- */
 
   function exportAll() {
     download('open-opus-dados.json', JSON.stringify({ chats, providers }, null, 2), 'application/json');
@@ -359,8 +328,7 @@ export default function Home() {
         onToggleSidebar={() => setSidebarOpen((v) => !v)}
         onRenameChat={renameChat}
         onDeleteChat={deleteChat}
-        onOpenSettings={() => { setSettingsTab('provedores'); setSettingsOpen(true); }}
-        onUpgradeClick={() => toast('Os planos pagos não fazem parte desta versão.')}
+        onOpenSettings={() => { setSettingsTab('geral'); setSettingsOpen(true); }}
       />
 
       <section className="main-panel">
@@ -371,15 +339,12 @@ export default function Home() {
           activeProvider={currentProvider}
           onSelectProvider={setActiveProviderId}
           onOpenSettings={() => { setSettingsTab('provedores'); setSettingsOpen(true); }}
-          onExportChat={exportChat}
-          onCopyChat={copyConversation}
-          canShare={!!currentChat && messages.length > 0}
         />
 
         {emptyChat ? (
           <div className="hero">
             <div className="hero-inner">
-              <h1 className="hero-title">Estou à sua disposição.</h1>
+              <h1 className="hero-title">Em que posso ajudar?</h1>
               <Composer
                 draft={draft}
                 onDraftChange={setDraft}
@@ -389,8 +354,6 @@ export default function Home() {
                 attachment={attachment}
                 onAttachmentChange={setAttachment}
                 onToast={toast}
-                suggestions={suggestions}
-                showChips
                 autoFocus
               />
             </div>
@@ -417,8 +380,6 @@ export default function Home() {
               attachment={attachment}
               onAttachmentChange={setAttachment}
               onToast={toast}
-              suggestions={suggestions}
-              showChips={false}
             />
           </>
         )}

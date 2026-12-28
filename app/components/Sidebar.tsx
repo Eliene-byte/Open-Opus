@@ -1,9 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  PanelLeft, SquarePen, Search, Server, Sparkles, Pencil, Trash2, X,
-} from 'lucide-react';
+import { PanelLeft, SquarePen, Search, Pencil, Trash2, X } from 'lucide-react';
 import OpenAILogo from './OpenAILogo';
 import type { Chat } from '../lib/types';
 
@@ -18,7 +16,6 @@ type Props = {
   onRenameChat: (id: string, title: string) => void;
   onDeleteChat: (id: string) => void;
   onOpenSettings: () => void;
-  onUpgradeClick: () => void;
 };
 
 const dayMs = 86_400_000;
@@ -75,24 +72,12 @@ export default function Sidebar(props: Props) {
           <button className="sb-item" onClick={props.onOpenSearch}>
             <Search size={18} />
             <span>Pesquisar conversas</span>
-            <span className="sb-kbd">Ctrl K</span>
-          </button>
-          <button className="sb-item" onClick={props.onOpenSettings}>
-            <Server size={18} />
-            <span>Provedores e modelos</span>
           </button>
         </nav>
 
-        <div className="sb-section">
-          <span className="sb-section-label">Chats</span>
-          <button className="sb-section-btn" onClick={props.onOpenSearch} aria-label="Pesquisar conversas" title="Pesquisar conversas">
-            <Search size={15} />
-          </button>
-        </div>
-
         <div className="sb-scroll">
           {props.chats.length === 0 && (
-            <p className="sb-empty">Suas conversas aparecerão aqui.</p>
+            <p className="sb-empty">Nenhuma conversa ainda.</p>
           )}
           {groups.map(([label, chats]) => (
             <div key={label}>
@@ -146,10 +131,6 @@ export default function Sidebar(props: Props) {
         </div>
 
         <div className="sb-footer">
-          <button className="upgrade-row" onClick={props.onUpgradeClick}>
-            <span className="upgrade-ico"><Sparkles size={15} /></span>
-            <span>Fazer upgrade do plano</span>
-          </button>
           <button className="account-row" onClick={props.onOpenSettings}>
             <span className="avatar-sm">E</span>
             <span className="account-info">

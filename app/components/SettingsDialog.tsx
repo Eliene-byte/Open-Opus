@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import {
-  X, SlidersHorizontal, Server, Info, Plus, Trash2, Pencil, KeyRound,
+  X, SlidersHorizontal, Server, Plus, Trash2, Pencil, KeyRound,
   Download, AlertTriangle, Check,
 } from 'lucide-react';
 import type { Provider, SettingsTab, ThemeMode } from '../lib/types';
@@ -23,7 +23,6 @@ type Props = {
 const tabs: Array<{ id: SettingsTab; label: string; icon: typeof SlidersHorizontal }> = [
   { id: 'geral', label: 'Geral', icon: SlidersHorizontal },
   { id: 'provedores', label: 'Provedores e modelos', icon: Server },
-  { id: 'sobre', label: 'Sobre', icon: Info },
 ];
 
 const emptyForm = { name: '', baseUrl: '', apiKey: '', model: '' };
@@ -215,27 +214,6 @@ export default function SettingsDialog(props: Props) {
                 </div>
               </form>
             </>
-          )}
-
-          {tab === 'sobre' && (
-            <div className="about-list" style={{ marginTop: 18 }}>
-              <p>
-                <strong>Open-Opus</strong> — sua IA, seus provedores, seu controle.
-                Interface inspirada no ChatGPT, construída em Next.js, TypeScript e Tailwind CSS 4.
-              </p>
-              <p>
-                Converse com qualquer API compatível com o formato Chat Completions da OpenAI
-                usando suas próprias credenciais. O histórico e as chaves ficam salvos apenas
-                neste navegador.
-              </p>
-              <p>
-                <strong>Versão</strong> 1.0 · <strong>Armazenamento</strong> local (localStorage) ·{' '}
-                <strong>Streaming</strong> SSE com interrupção de geração
-              </p>
-              <p style={{ fontSize: 13, color: 'var(--text-3)' }}>
-                Este projeto é uma interface independente e não é afiliado à OpenAI.
-              </p>
-            </div>
           )}
         </div>
       </div>

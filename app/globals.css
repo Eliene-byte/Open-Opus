@@ -236,39 +236,6 @@ a {
   color: var(--text);
 }
 
-.sb-item .sb-kbd {
-  margin-left: auto;
-  font-size: 11px;
-  color: var(--text-3);
-}
-
-.sb-section {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 10px 6px;
-}
-
-.sb-section-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-2);
-}
-
-.sb-section-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  color: var(--text-3);
-}
-
-.sb-section-btn:hover {
-  background: var(--hover);
-  color: var(--text);
-}
-
 .sb-scroll {
   flex: 1;
   overflow-y: auto;
@@ -370,33 +337,6 @@ a {
   border-top: 1px solid var(--border);
   padding-top: 8px;
   margin-top: 8px;
-}
-
-.upgrade-row {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  width: 100%;
-  padding: 9px 10px;
-  border-radius: 10px;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--text);
-  text-align: left;
-}
-
-.upgrade-row:hover {
-  background: var(--hover);
-}
-
-.upgrade-ico {
-  width: 24px;
-  height: 24px;
-  flex: none;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--text);
 }
 
 .account-row {
@@ -528,22 +468,6 @@ a {
   flex: none;
 }
 
-.share-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 15px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--text);
-}
-
-.share-btn:hover {
-  background: var(--hover);
-}
-
 .avatar-btn {
   width: 32px;
   height: 32px;
@@ -578,19 +502,6 @@ a {
 .menu-top {
   top: calc(100% + 6px);
   left: 0;
-}
-
-.menu-right {
-  bottom: calc(100% + 8px);
-  right: 0;
-  min-width: 250px;
-}
-
-.menu-head {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-3);
-  padding: 6px 10px 8px;
 }
 
 .menu-item {
@@ -671,18 +582,6 @@ a {
   padding: 14px 10px;
   font-size: 13px;
   color: var(--text-3);
-}
-
-.menu-badge {
-  margin-left: auto;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--text-3);
-  background: var(--hover);
-  border-radius: 999px;
-  padding: 3px 8px;
-  text-transform: uppercase;
 }
 
 @keyframes popIn {
@@ -1106,35 +1005,6 @@ a {
   background: var(--hover);
   color: var(--text-3);
   cursor: default;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.chip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 16px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--text);
-  transition: background 0.15s ease;
-}
-
-.chip:hover {
-  background: var(--hover);
-}
-
-.chip svg {
-  color: var(--text-3);
 }
 
 .disclaimer {
@@ -1588,19 +1458,6 @@ a {
 
 .icon-ghost:hover {
   background: var(--hover);
-  color: var(--text);
-}
-
-.about-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  font-size: 14px;
-  color: var(--text-2);
-  line-height: 1.6;
-}
-
-.about-list strong {
   color: var(--text);
 }
 

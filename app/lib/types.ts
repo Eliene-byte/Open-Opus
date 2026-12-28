@@ -20,4 +20,4 @@ export type Chat = {
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
-export type SettingsTab = 'geral' | 'provedores' | 'sobre';
+export type SettingsTab = 'geral' | 'provedores';

@@ -36,14 +36,13 @@ O adaptador espera o endpoint `POST /chat/completions` e o formato de streaming 
 - Criação, renomeação inline e exclusão de conversas.
 - Pesquisa de conversas com modal (Ctrl/Cmd + K).
 - Seletor de modelos no topo com menu flutuante e confirmação de seleção.
-- Botão **Compartilhar** com exportação em Markdown e cópia da conversa.
-- Configurações em modal com navegação lateral (Geral, Provedores e modelos, Sobre).
+- Configurações em modal com navegação lateral (Geral, Provedores e modelos).
 - Cadastro, edição e remoção de provedores dentro das configurações.
 - Chat com streaming, interrupção de geração e indicador de "pensando".
 - Markdown completo (GFM): tabelas, listas, links e blocos de código com cabeçalho e botão de copiar.
 - Ações por mensagem: copiar, **editar e reenviar**, avaliar, **ler em voz alta** (síntese de voz do navegador) e regenerar.
-- Composer em pílula com botão de anexo (+), menu de ferramentas, **ditado por voz** (Web Speech API) e botão enviar/parar.
-- Sugestões em chips no estado vazio, com saudação centralizada.
+- Composer em pílula igual ao ChatGPT: anexo (+), **modo voz** (Web Speech API) e botão enviar/parar.
+- Estado vazio limpo, com saudação centralizada ("Em que posso ajudar?").
 - Toasts de confirmação e atalhos de teclado (Ctrl+K busca, Ctrl+Shift+O nova conversa).
 - Chaves e configurações salvas no localStorage do navegador.
 - Endpoint servidor para encaminhar chamadas ao provedor configurado.
