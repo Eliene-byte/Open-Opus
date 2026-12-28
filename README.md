@@ -18,6 +18,22 @@ npm run dev
 
 Abra http://localhost:3000.
 
+## Entrar com Discord (opcional) ou usar sem conta
+
+Ao abrir o site, a tela de entrada oferece duas opções:
+
+- **Entrar com Discord (OAuth2):** conversas, provedores e chaves ficam **salvos** entre sessões.
+- **Continuar sem conta:** acesso completo dentro do limite — máximo de **5 conversas por visita**, e as conversas **não ficam salvas** entre sessões (apenas podem ser **exportadas** pelo botão de download na barra superior).
+
+Para habilitar o login com Discord, crie um aplicativo em https://discord.com/developers/applications, adicione o redirect `<origem-do-site>/api/auth/discord/callback` em OAuth2 e configure as variáveis (copie `.env.example` para `.env.local`):
+
+```
+DISCORD_CLIENT_ID=seu_client_id
+DISCORD_CLIENT_SECRET=seu_client_secret
+```
+
+Sem essas variáveis, o botão do Discord informa que o servidor não está configurado; o modo sem conta continua funcionando.
+
 ## Configurar um provedor
 
 Na aplicação, abra **Provedores e modelos** (sidebar ou menu do seletor de modelos) e informe:
@@ -42,7 +58,8 @@ O adaptador espera o endpoint `POST /chat/completions` e o formato de streaming 
 - Markdown completo (GFM): tabelas, listas, links e blocos de código com cabeçalho e botão de copiar.
 - Ações por mensagem: copiar, **editar e reenviar**, avaliar, **ler em voz alta** (síntese de voz do navegador) e regenerar.
 - Composer em pílula igual ao ChatGPT: anexo (+), **modo voz** (Web Speech API) e botão enviar/parar.
-- Estado vazio limpo, com saudação centralizada ("Em que posso ajudar?").
+- Estado vazio com **saudações variadas** (uma diferente a cada visita/nova conversa) exibidas com **efeito de digitação de curva de velocidade profissional** e **cursor de texto piscando**.
+- Tela de entrada com efeito de digitação e escolha entre **login com Discord** (histórico salvo) ou **modo convidado** (sem persistência, exportação disponível, limite de 5 conversas).
 - Toasts de confirmação e atalhos de teclado (Ctrl+K busca, Ctrl+Shift+O nova conversa).
 - Chaves e configurações salvas no localStorage do navegador.
 - Endpoint servidor para encaminhar chamadas ao provedor configurado.

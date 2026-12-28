@@ -1,19 +1,47 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import ChatMessages from './components/ChatMessages';
 import Composer from './components/Composer';
 import SearchDialog from './components/SearchDialog';
 import SettingsDialog from './components/SettingsDialog';
+import WelcomeGate from './components/WelcomeGate';
+import TypingText from './components/TypingText';
+import { b64urlDecode, clearAccount, readAccount, saveAccount, type Account } from './lib/auth';
 import type { Chat, Message, Provider, SettingsTab, ThemeMode } from './lib/types';
+
+/* Saudações variadas, no estilo do ChatGPT — uma diferente a cada visita/nova conversa */
+const greetings = [
+  'Em que posso ajudar?',
+  'O que está em sua mente?',
+  'Por onde começamos hoje?',
+  'Pronto quando você estiver.',
+  'O que vamos criar agora?',
+  'Está com pressa? Vamos ao ponto.',
+  'Qual ideia vamos explorar?',
+  'Em que está pensando?',
+];
+
+/* Limites do modo convidado */
+const MAX_GUEST_CHATS = 5;
+
+function randomGreeting(current = ''): string {
+  const options = greetings.filter((g) => g !== current);
+  return options[Math.floor(Math.random() * options.length)];
+}
 
 function makeId() {
   return Math.random().toString(36).slice(2, 10);
 }
 
+type AuthState = 'loading' | 'gate' | 'ready';
+
 export default function Home() {
+  const [authState, setAuthState] = useState<AuthState>('loading');
+  const [account, setAccount] = useState<Account | null>(null);
   const [providers, setProviders] = useState<Provider[]>([]);
   const [activeProviderId, setActiveProviderId] = useState('');
   const [chats, setChats] = useState<Chat[]>([]);
@@ -28,42 +56,85 @@ export default function Home() {
   const [notice, setNotice] = useState('');
   const [theme, setTheme] = useState<ThemeMode>('system');
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
+  const [greeting, setGreeting] = useState('');
+  const [bannerDismissed, setBannerDismissed] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  /* ---------------- carga e persistência local ---------------- */
+  /* ---------------- carga inicial: conta, dados e tema ---------------- */
 
   useEffect(() => {
-    try {
-      const savedProviders = JSON.parse(localStorage.getItem('tecxas.providers') || '[]') as Provider[];
-      const savedChats = JSON.parse(localStorage.getItem('tecxas.chats') || '[]') as Chat[];
-      setProviders(savedProviders);
-      setChats(savedChats);
-      if (savedProviders[0]) setActiveProviderId(savedProviders[0].id);
-      if (savedChats[0]) setActiveChatId(savedChats[0].id);
-    } catch {
-      /* dados locais inválidos: seguir com estado vazio */
+    function toastInicial(message: string) {
+      setNotice(message);
+      noticeTimer.current = setTimeout(() => setNotice(''), 3500);
     }
+
     try {
+      const params = new URLSearchParams(window.location.search);
+      const auth = params.get('auth');
+      let acc: Account | null = null;
+
+      if (auth) {
+        const userB64 = params.get('user');
+        if (auth === 'discord' && userB64) {
+          try {
+            const profile = JSON.parse(b64urlDecode(userB64)) as { id: string; n: string; a: string };
+            acc = { kind: 'discord', id: profile.id, name: profile.n, avatar: profile.a };
+            saveAccount(acc);
+          } catch {
+            acc = null;
+          }
+        }
+        window.history.replaceState(null, '', window.location.pathname);
+        if (!acc) toastInicial('Não foi possível entrar com o Discord. Verifique a configuração do servidor e tente novamente.');
+      }
+
+      if (!acc) acc = readAccount();
+
       const savedTheme = (localStorage.getItem('op.theme') as ThemeMode) || 'system';
       setTheme(savedTheme);
+
+      if (!acc) {
+        setGreeting(randomGreeting());
+        setAuthState('gate');
+        return;
+      }
+
+      setAccount(acc);
+      setGreeting(randomGreeting());
+
+      /* Somente contas conectadas têm histórico persistido */
+      if (acc.kind === 'discord') {
+        const savedProviders = JSON.parse(localStorage.getItem('tecxas.providers') || '[]') as Provider[];
+        const savedChats = JSON.parse(localStorage.getItem('tecxas.chats') || '[]') as Chat[];
+        setProviders(savedProviders);
+        setChats(savedChats);
+        if (savedProviders[0]) setActiveProviderId(savedProviders[0].id);
+        if (savedChats[0]) setActiveChatId(savedChats[0].id);
+      }
+
+      if (typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches) {
+        setSidebarOpen(false);
+      }
+      setAuthState('ready');
     } catch {
-      setTheme('system');
-    }
-    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches) {
-      setSidebarOpen(false);
+      setAuthState('gate');
     }
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem('tecxas.providers', JSON.stringify(providers));
-  }, [providers]);
+  /* ---------------- persistência (somente conta Discord) ---------------- */
 
   useEffect(() => {
+    if (account?.kind !== 'discord') return;
+    localStorage.setItem('tecxas.providers', JSON.stringify(providers));
+  }, [providers, account]);
+
+  useEffect(() => {
+    if (account?.kind !== 'discord') return;
     localStorage.setItem('tecxas.chats', JSON.stringify(chats));
-  }, [chats]);
+  }, [chats, account]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -130,12 +201,36 @@ export default function Home() {
     window.speechSynthesis.speak(utterance);
   }
 
+  /* ---------------- entrada e conta ---------------- */
+
+  function enterAsGuest() {
+    const guest: Account = { kind: 'guest' };
+    saveAccount(guest);
+    setAccount(guest);
+    setGreeting(randomGreeting());
+    setBannerDismissed(false);
+    setAuthState('ready');
+  }
+
+  function logout() {
+    clearAccount();
+    setAccount(null);
+    setChats([]);
+    setProviders([]);
+    setActiveChatId('');
+    setActiveProviderId('');
+    setDraft('');
+    setAttachment('');
+    setAuthState('gate');
+  }
+
   /* ---------------- conversas ---------------- */
 
   function newChat() {
     setActiveChatId('');
     setDraft('');
     setAttachment('');
+    setGreeting(randomGreeting());
   }
 
   function renameChat(id: string, title: string) {
@@ -248,6 +343,10 @@ export default function Home() {
   function sendMessage() {
     const prompt = draft.trim();
     if (!prompt || busy) return;
+    if (!activeChatId && account?.kind === 'guest' && chats.length >= MAX_GUEST_CHATS) {
+      toast(`Sem conta você pode ter até ${MAX_GUEST_CHATS} conversas por visita. Entre com o Discord para salvar e criar mais.`);
+      return;
+    }
     const chatId = activeChatId || makeId();
     const prior = currentChat?.messages || [];
     runCompletion(chatId, [...prior, { role: 'user', content: prompt }]);
@@ -263,7 +362,23 @@ export default function Home() {
     abortRef.current?.abort();
   }
 
-  /* ---------------- exportar dados ---------------- */
+  /* ---------------- exportação (disponível a todos) ---------------- */
+
+  function conversationToMarkdown(chat: Chat): string {
+    const lines = [`# ${chat.title}`, ''];
+    for (const message of chat.messages) {
+      lines.push(message.role === 'user' ? '**Você:**' : '**Open-Opus:**');
+      lines.push('', message.content, '');
+    }
+    return lines.join('\n');
+  }
+
+  function exportChat() {
+    if (!currentChat) return;
+    const safeName = currentChat.title.slice(0, 24).replace(/[^\w-]+/g, '-').toLowerCase() || 'conversa';
+    download(`open-opus-${safeName}.md`, conversationToMarkdown(currentChat));
+    toast('Conversa exportada.');
+  }
 
   function exportAll() {
     download('open-opus-dados.json', JSON.stringify({ chats, providers }, null, 2), 'application/json');
@@ -301,6 +416,7 @@ export default function Home() {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       const meta = event.ctrlKey || event.metaKey;
+      if (authState !== 'ready') return;
       if (meta && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setSearchOpen((v) => !v);
@@ -312,15 +428,22 @@ export default function Home() {
     }
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, []);
+  });
+
+  /* ---------------- tela de entrada (gate) ---------------- */
+
+  if (authState === 'gate') return <WelcomeGate onGuest={enterAsGuest} />;
+  if (authState !== 'ready') return <main className="gate" />;
 
   const emptyChat = messages.length === 0;
+  const isGuest = account?.kind === 'guest';
 
   return (
     <main className="app">
       <Sidebar
         open={sidebarOpen}
         chats={sortedChats}
+        account={account}
         activeChatId={activeChatId}
         onSelectChat={(id) => { setActiveChatId(id); if (window.matchMedia('(max-width: 768px)').matches) setSidebarOpen(false); }}
         onNewChat={newChat}
@@ -339,12 +462,26 @@ export default function Home() {
           activeProvider={currentProvider}
           onSelectProvider={setActiveProviderId}
           onOpenSettings={() => { setSettingsTab('provedores'); setSettingsOpen(true); }}
+          onExportChat={exportChat}
+          canExport={messages.length > 0}
         />
+
+        {isGuest && !bannerDismissed && (
+          <div className="guest-banner">
+            <span>
+              Sem conta: as conversas não ficam salvas — exporte-as para guardar.{' '}
+              <a href="/api/auth/discord">Entrar com Discord</a>
+            </span>
+            <button onClick={() => setBannerDismissed(true)} aria-label="Dispensar aviso">
+              <X size={14} />
+            </button>
+          </div>
+        )}
 
         {emptyChat ? (
           <div className="hero">
             <div className="hero-inner">
-              <h1 className="hero-title">Em que posso ajudar?</h1>
+              <h1 className="hero-title">{greeting && <TypingText key={greeting} text={greeting} startDelay={250} />}</h1>
               <Composer
                 draft={draft}
                 onDraftChange={setDraft}
@@ -397,11 +534,13 @@ export default function Home() {
         initialTab={settingsTab}
         providers={providers}
         theme={theme}
+        account={account}
         onThemeChange={applyTheme}
         onSaveProvider={saveProvider}
         onRemoveProvider={removeProvider}
         onExportAll={exportAll}
         onDeleteAll={deleteAll}
+        onLogout={logout}
         onClose={() => setSettingsOpen(false)}
       />
 

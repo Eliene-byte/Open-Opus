@@ -6,17 +6,21 @@ import {
   Download, AlertTriangle, Check,
 } from 'lucide-react';
 import type { Provider, SettingsTab, ThemeMode } from '../lib/types';
+import type { Account } from '../lib/auth';
+import DiscordLogo from './DiscordLogo';
 
 type Props = {
   open: boolean;
   initialTab: SettingsTab;
   providers: Provider[];
   theme: ThemeMode;
+  account: Account | null;
   onThemeChange: (mode: ThemeMode) => void;
   onSaveProvider: (form: { name: string; baseUrl: string; apiKey: string; model: string }, editingId: string) => boolean;
   onRemoveProvider: (id: string) => void;
   onExportAll: () => void;
   onDeleteAll: () => void;
+  onLogout: () => void;
   onClose: () => void;
 };
 
@@ -91,6 +95,26 @@ export default function SettingsDialog(props: Props) {
 
           {tab === 'geral' && (
             <>
+              <div className="settings-row">
+                <div>
+                  <div className="sr-label">Conta</div>
+                  <div className="sr-hint">
+                    {props.account?.kind === 'discord'
+                      ? `${props.account.name} — conectado via Discord. Suas conversas ficam salvas.`
+                      : 'Sem conta: as conversas não ficam salvas entre sessões (apenas exportáveis).'}
+                  </div>
+                </div>
+                {props.account?.kind === 'discord' ? (
+                  <button className="btn btn-danger" onClick={props.onLogout}>
+                    Sair
+                  </button>
+                ) : (
+                  <a className="btn btn-discord" href="/api/auth/discord">
+                    <DiscordLogo size={16} />
+                    Entrar com Discord
+                  </a>
+                )}
+              </div>
               <div className="settings-row">
                 <div>
                   <div className="sr-label">Tema</div>

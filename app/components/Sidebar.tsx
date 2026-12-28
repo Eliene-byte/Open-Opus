@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { PanelLeft, SquarePen, Search, Pencil, Trash2, X } from 'lucide-react';
 import OpenAILogo from './OpenAILogo';
+import type { Account } from '../lib/auth';
 import type { Chat } from '../lib/types';
 
 type Props = {
   open: boolean;
   chats: Chat[];
+  account: Account | null;
   activeChatId: string;
   onSelectChat: (id: string) => void;
   onNewChat: () => void;
@@ -132,10 +134,15 @@ export default function Sidebar(props: Props) {
 
         <div className="sb-footer">
           <button className="account-row" onClick={props.onOpenSettings}>
-            <span className="avatar-sm">E</span>
+            <span className="avatar-sm">
+              {props.account?.kind === 'discord' && props.account.avatar
+                ? // eslint-disable-next-line @next/next/no-img-element
+                  <img className="avatar-img" src={props.account.avatar} alt="" />
+                : 'C'}
+            </span>
             <span className="account-info">
-              <strong>Eliene</strong>
-              <small>Plano gratuito</small>
+              <strong>{props.account?.kind === 'discord' ? props.account.name : 'Convidado'}</strong>
+              <small>{props.account?.kind === 'discord' ? 'via Discord' : 'sem conta'}</small>
             </span>
             <PanelLeft size={16} className="account-dots" />
           </button>

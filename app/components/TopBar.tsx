@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { PanelLeft, ChevronDown, Check, Settings2 } from 'lucide-react';
+import { PanelLeft, ChevronDown, Check, Settings2, Download } from 'lucide-react';
 import OpenAILogo from './OpenAILogo';
 import type { Provider } from '../lib/types';
 
@@ -12,6 +12,8 @@ type Props = {
   activeProvider: Provider | undefined;
   onSelectProvider: (id: string) => void;
   onOpenSettings: () => void;
+  onExportChat: () => void;
+  canExport: boolean;
 };
 
 export default function TopBar(props: Props) {
@@ -78,6 +80,11 @@ export default function TopBar(props: Props) {
       </div>
 
       <div className="tb-right">
+        {props.canExport && (
+          <button className="tb-icon-btn" onClick={props.onExportChat} title="Exportar conversa (.md)" aria-label="Exportar conversa">
+            <Download size={17} />
+          </button>
+        )}
         <button className="avatar-btn" onClick={props.onOpenSettings} aria-label="Abrir configurações" title="Configurações">
           E
         </button>
