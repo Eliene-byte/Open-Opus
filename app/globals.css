@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ============================================================
-   Open-Opus — Design tokens no padrão visual do ChatGPT atual
+   Tecxas API — Design tokens no padrão visual do ChatGPT atual
    ============================================================ */
 
 :root,
@@ -1096,6 +1096,32 @@ select:focus-visible,
 .gate-logo {
   color: var(--text);
   margin-bottom: 28px;
+}
+
+.gate-logo-img {
+  width: 84px;
+  height: 84px;
+  border-radius: 24px;
+  object-fit: cover;
+  display: block;
+  border: 1px solid var(--border);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+}
+
+.sb-logo-img {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  object-fit: cover;
+  display: block;
+}
+
+.mi-logo-img {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  object-fit: cover;
+  display: block;
 }
 
 .gate-title {

@@ -127,7 +127,7 @@ export default function Composer(props: Props) {
         </div>
       </div>
 
-      <p className="disclaimer">O Open-Opus pode cometer erros. Verifique informações importantes.</p>
+      <p className="disclaimer">O Tecxas API pode cometer erros. Verifique informações importantes.</p>
     </div>
   );
 }

@@ -27,10 +27,13 @@ function delayFor(nextIndex: number, full: string, prevChar: string): number {
 
 export default function TypingText({ text, className, startDelay = 350 }: Props) {
   const [count, setCount] = useState(0);
+  const [caretVisible, setCaretVisible] = useState(true);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const caretTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setCount(0);
+    setCaretVisible(true);
     let cancelled = false;
     let i = 0;
 
@@ -38,7 +41,13 @@ export default function TypingText({ text, className, startDelay = 350 }: Props)
       if (cancelled) return;
       i += 1;
       setCount(i);
-      if (i >= text.length) return;
+      if (i >= text.length) {
+        /* Ao terminar, o cursor pisca por um instante e depois some */
+        caretTimer.current = setTimeout(() => {
+          if (!cancelled) setCaretVisible(false);
+        }, 1100);
+        return;
+      }
       timer.current = setTimeout(tick, delayFor(i, text, text[i - 1]));
     }
 
@@ -46,6 +55,7 @@ export default function TypingText({ text, className, startDelay = 350 }: Props)
     return () => {
       cancelled = true;
       if (timer.current) clearTimeout(timer.current);
+      if (caretTimer.current) clearTimeout(caretTimer.current);
     };
   }, [text, startDelay]);
 
@@ -55,7 +65,7 @@ export default function TypingText({ text, className, startDelay = 350 }: Props)
       <span aria-hidden="true" style={{ visibility: 'hidden' }}>{text}</span>
       <span aria-hidden="true" style={{ position: 'absolute', inset: 0, whiteSpace: 'pre-wrap' }}>
         {text.slice(0, count)}
-        <span className="type-caret" />
+        {caretVisible && <span className="type-caret" />}
       </span>
     </span>
   );

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { PanelLeft, ChevronDown, Check, Settings2, Download } from 'lucide-react';
-import OpenAILogo from './OpenAILogo';
 import type { Provider } from '../lib/types';
 
 type Props = {
@@ -44,7 +43,7 @@ export default function TopBar(props: Props) {
             aria-expanded={modelMenu}
             title={props.activeProvider ? props.activeProvider.model : 'Escolher modelo'}
           >
-            <span>{props.activeProvider ? props.activeProvider.name : 'Open-Opus'}</span>
+            <span>{props.activeProvider ? props.activeProvider.name : 'Tecxas API'}</span>
             <ChevronDown size={16} />
           </button>
 
@@ -59,7 +58,10 @@ export default function TopBar(props: Props) {
                   className="menu-item"
                   onClick={() => { props.onSelectProvider(provider.id); setModelMenu(false); }}
                 >
-                  <span className="mi-icon"><OpenAILogo size={16} /></span>
+                  <span className="mi-icon">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="mi-logo-img" src="/logo-tecxas-api.jpg" alt="" />
+                  </span>
                   <span className="mi-main">
                     <b>{provider.name}</b>
                     <small>{provider.model}</small>

@@ -3,7 +3,7 @@ import '@fontsource-variable/inter';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Open-Opus — Converse com seus modelos de IA',
+  title: 'Tecxas API — Sua IA, seus provedores',
   description: 'Um espaço único para conversar com seus modelos de inteligência artificial, no estilo do ChatGPT.',
 };
 

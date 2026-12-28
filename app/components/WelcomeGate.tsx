@@ -1,7 +1,6 @@
 'use client';
 
 import TypingText from './TypingText';
-import OpenAILogo from './OpenAILogo';
 import DiscordLogo from './DiscordLogo';
 
 type Props = {
@@ -12,9 +11,8 @@ export default function WelcomeGate({ onGuest }: Props) {
   return (
     <main className="gate">
       <div className="gate-inner">
-        <div className="gate-logo">
-          <OpenAILogo size={38} />
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="gate-logo-img" src="/logo-tecxas-api.jpg" alt="Tecxas API" />
         <h1 className="gate-title">
           <TypingText text="Sua IA. Seus provedores. Seu controle." startDelay={500} />
         </h1>

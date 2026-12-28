@@ -367,7 +367,7 @@ export default function Home() {
   function conversationToMarkdown(chat: Chat): string {
     const lines = [`# ${chat.title}`, ''];
     for (const message of chat.messages) {
-      lines.push(message.role === 'user' ? '**Você:**' : '**Open-Opus:**');
+      lines.push(message.role === 'user' ? '**Você:**' : '**Tecxas API:**');
       lines.push('', message.content, '');
     }
     return lines.join('\n');
@@ -376,12 +376,12 @@ export default function Home() {
   function exportChat() {
     if (!currentChat) return;
     const safeName = currentChat.title.slice(0, 24).replace(/[^\w-]+/g, '-').toLowerCase() || 'conversa';
-    download(`open-opus-${safeName}.md`, conversationToMarkdown(currentChat));
+    download(`tecxas-api-${safeName}.md`, conversationToMarkdown(currentChat));
     toast('Conversa exportada.');
   }
 
   function exportAll() {
-    download('open-opus-dados.json', JSON.stringify({ chats, providers }, null, 2), 'application/json');
+    download('tecxas-api-dados.json', JSON.stringify({ chats, providers }, null, 2), 'application/json');
     toast('Dados exportados.');
   }
 

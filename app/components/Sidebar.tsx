@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { PanelLeft, SquarePen, Search, Pencil, Trash2, X } from 'lucide-react';
-import OpenAILogo from './OpenAILogo';
 import type { Account } from '../lib/auth';
 import type { Chat } from '../lib/types';
 
@@ -59,7 +58,8 @@ export default function Sidebar(props: Props) {
       <aside className={`sidebar ${props.open ? 'open' : 'closed'}`} aria-label="Histórico de conversas">
         <div className="sb-head">
           <button className="sb-logo" onClick={props.onNewChat} title="Nova conversa" aria-label="Nova conversa">
-            <OpenAILogo size={22} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="sb-logo-img" src="/logo-tecxas-api.jpg" alt="Tecxas API" />
           </button>
           <button className="sb-close" onClick={props.onToggleSidebar} aria-label="Fechar menu" title="Fechar menu">
             <X size={19} />
